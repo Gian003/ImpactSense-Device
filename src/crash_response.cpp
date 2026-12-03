@@ -377,18 +377,20 @@ void handleCrash(float totalAccel, float totalGyro) {
   //   call to the emergency contact and the TOC dashboard lit up via Pusher.
   //   No need for a second call from the device — skip it.
   //
-  //   Backend unreachable → Twilio never fired. Fall back to the SIM800L
-  //   direct GSM call to the TOC hotline, playing the pre-recorded message
-  //   through the call (DFPlayer DAC_R → 100 kΩ → SIM800L MIC+).
+  //   Backend unreachable → Twilio never fired, so the device texts the
+  //   hotline itself. It no longer CALLS it: the A7670SA has no analog audio
+  //   codec, so the call would ring and then carry silence. callStart()
+  //   refuses on VOICE_CALL_HAS_CODEC in config.h; the SMS carries what the
+  //   fixed recording never could anyway - who, where, and how badly.
   if (!backendReached) {
-    telemetryDetail("   Command centre unreachable - texting and calling the hotline directly.");
+    telemetryDetail("   Command centre unreachable - texting the hotline directly.");
 
     // Text first, then call. The text arrives in seconds and the call takes
     // most of a minute, so the dispatcher is reading who and where while the
     // phone is still ringing - rather than hearing a recording about an
     // accident they cannot place.
     if (dryRun) {
-      devSimSkipped("fallback SMS and voice call to the hotline");
+      devSimSkipped("fallback SMS to the hotline");
       // The clip itself is still played, locally. It is the one part of this
       // branch that costs nobody anything and is worth hearing - it is also
       // the only way to check 0008.mp3 without ringing a real number.
@@ -451,15 +453,16 @@ static void triggerManualSos() {
     backendReached = reportCrash(ACCEL_THRESHOLD * 1.5f, GYRO_THRESHOLD);
   }
 
-  // Same two-path TOC call logic as handleCrash — Twilio if backend is up,
-  // SIM800L pre-recorded fallback if backend is unreachable.
+  // Same two-path TOC logic as handleCrash: Twilio if the backend is up, a
+  // fallback SMS if it is not. No device-side voice call - see
+  // VOICE_CALL_HAS_CODEC in config.h.
   if (!backendReached) {
-    telemetryDetail("   Command centre unreachable - texting and calling the hotline directly.");
+    telemetryDetail("   Command centre unreachable - texting the hotline directly.");
 
     // Same as handleCrash(): the recording cannot say this was deliberate,
     // or who pressed it, or where they are.
     if (dryRun) {
-      devSimSkipped("fallback SMS and voice call to the hotline");
+      devSimSkipped("fallback SMS to the hotline");
       Serial.println("[SIM] Playing the hotline clip locally so you can hear it.");
       // Only the dry-run branch needs this. The live branch below spends
       // a fallback SMS and CALL_CONNECT_WAIT_MS getting the call answered,

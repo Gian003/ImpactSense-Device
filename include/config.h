@@ -11,7 +11,7 @@
 // ===================================================================
 // MPU6050 (I2C):      SDA=21, SCL=22, VCC=3.3V, GND=GND
 // NEO-6M GPS (UART2):  GPS TX -> ESP32 RX=16, GPS RX -> ESP32 TX=17
-// SIM800L GSM (UART1): SIM800 TX -> ESP32 RX=26, SIM800 RX -> ESP32 TX=27
+// Cellular (UART1):    modem TX -> ESP32 RX=26, modem RX -> ESP32 TX=27
 //
 //   FIRST, WHICH BOARD? There are two kinds, and they want OPPOSITE supplies.
 //
@@ -32,10 +32,10 @@
 //   under a millisecond - a steady reading can sit on top of dips deep enough
 //   to reset the radio.
 //
-//   SIM800L needs a supply in its ~3.4-4.4V operating range - NOT the ESP32
-//   3.3V rail (too low/no current headroom) and NOT the ESP32 5V/VIN pin
-//   either (too high, and that pin can't source the ~2A TX-burst current
-//   anyway).
+//   The A7670SA needs a supply in its ~3.4-4.2V operating range (the
+//   SIM800L it replaced wanted ~3.4-4.4V) - NOT the ESP32 3.3V rail (too
+//   low/no current headroom) and NOT the ESP32 5V/VIN pin either (too
+//   high, and that pin can't source the ~2A TX-burst current anyway).
 //   If running off a single-cell Li-ion/LiPo (3.0-4.2V range): wire it
 //   DIRECTLY to the SIM800L's VCC/GND, no converter needed - that range
 //   already overlaps the module's spec, and a boost converter (e.g. MT3608)
@@ -44,7 +44,7 @@
 //   the charge curve. A buck converter is only needed if the supply is
 //   genuinely higher (e.g. 5V/USB); a boost converter is only needed if it's
 //   genuinely lower (e.g. 2xAA/NiMH, ~1.2-3V).
-//   Either way: a bulk cap (1000-3300uF) soldered right at the SIM800L's own
+//   Either way: a bulk cap (1000-3300uF) soldered right at the modem's own
 //   VCC/GND pins, and a confirmed common GND with the ESP32, matter more than
 //   the exact regulator topology. "Modem not responding" at boot almost
 //   always traces back to one of these, not to the firmware.
@@ -57,18 +57,19 @@ const int GPS_TX_PIN = 17;
 const int GSM_RX_PIN = 26;
 const int GSM_TX_PIN = 27;
 
-// Serial rate for the SIM800L link.
+// Serial rate for the modem link.
 //
-// The module leaves the factory in autobaud mode, and whatever rate it last
-// locked onto is what it keeps using. Autobaud detection is far more reliable
-// at 9600 than at 115200 - which is what modemInit() used to open the port at,
-// unconditionally. If the module had settled on 9600, every AT command was
-// being sent at a rate it could not read, which looks exactly like a dead
-// modem.
+// 115200 is the A7670SA's factory default, and unlike the SIM800L it does
+// not autobaud. That module shipped in autobaud mode and kept whatever rate
+// it had last locked onto, which is why this used to be 9600: autobaud
+// detection was far more reliable there, and a module that had settled on
+// 9600 while the port was opened at 115200 looked exactly like a dead modem.
 //
-// modemInit() probes the rates below when this one does not answer, and prints
-// whichever one works so it can be set here permanently.
-const uint32_t GSM_BAUD = 9600;
+// modemInit() probes the rates below when this one does not answer, and
+// prints whichever one works so it can be set here permanently. 9600 is
+// still in that candidate list, so a module that disagrees self-diagnoses on
+// the first boot instead of looking dead.
+const uint32_t GSM_BAUD = 115200;
 const int CANCEL_BUTTON_PIN = 4;
 
 // ===== Bench console (development only) =====
@@ -103,11 +104,16 @@ const char *const WIFI_PASSWORD = "tF2teH9s"; // ← UPDATE if testing at home
 // follows from it. This used to be a hardcoded Globe APN sitting beside a TNT
 // SIM, with nothing anywhere to suggest they disagreed.
 //
-// Only two choices matter for a SIM800L, because the brands pair up on shared
-// networks: TNT and Sun are Smart's own brands, TM is Globe's. Switching
-// within a pair changes nothing - same towers, same 2G, same coverage. DITO
-// has no 2G at all and cannot register on this module under any
-// circumstances.
+// Still only two choices, but for a different reason than before. The brands
+// pair up on shared networks: TNT and Sun are Smart's own brands, TM is
+// Globe's, so switching within a pair changes nothing.
+//
+// DITO is still out, but the old reason given here - "no 2G at all" - is no
+// longer why. The A7670SA is LTE Cat-1 on FDD B1/B2/B3/B4/B5/B7/B8/B28/B66,
+// which covers Globe (B1/B3/B28) and Smart (B1/B3/B5/B7/B28) properly. DITO's
+// capacity is mostly B41 TDD, and the datasheets disagree on whether the SA
+// variant has any TDD band at all - so it is untested rather than impossible.
+// Do not put a DITO SIM in a unit that has to work.
 //
 // The APN only matters for GPRS data. SMS and voice calls - which the crash
 // path depends on - need cellular registration alone.
@@ -133,17 +139,23 @@ const bool GPRS_SELF_TEST = true;
 
 // Whether to route HTTP traffic over GPRS when WiFi is unavailable.
 //
-// OFF, deliberately. The backend is HTTPS-only on port 443 (Cloudflare
-// Tunnel), and connectivity.cpp hands HTTP a plain TinyGsmClient with no TLS
-// layer - so over GPRS the device opens a raw socket to an HTTPS port, gets a
-// 400 back, and queues the report anyway. Turning it on costs ~30 s of
-// connect and timeout per attempt and achieves nothing.
+// OFF for now - but the reason has changed, and it is no longer permanent.
 //
-// Wrapping it in TinyGsmClientSecure is not the fix either: most SIM800L
-// firmware revisions send no SNI - which Cloudflare requires, since one IP
-// serves many hostnames - the onboard SSL stack only offers old cipher
-// suites, and the CA chain would have to be loaded into the module's limited
-// cert store. Each of those alone is enough to fail the handshake.
+// The old blocker was TLS. The SIM800L sent no SNI - which Cloudflare
+// requires, since one IP serves many hostnames - offered only old cipher
+// suites, and would have needed a CA chain loaded into its tiny cert store.
+// Any one of those failed the handshake on its own, so cellular HTTP could
+// never be more than a plaintext socket opened into an HTTPS port.
+//
+// The A7670SA removes all three. connectivity.cpp now picks a
+// TinyGsmClientSecure by port, exactly as it already did for WiFi, and
+// TinyGSM's A7672X driver sets TLS 1.2 and AT+CSSLCFG="enableSNI",0,1 on
+// connect. No cert store is needed: with no CA loaded it does not validate
+// the chain, which is the same trade the WiFi client makes via setInsecure().
+//
+// What is left is not a software problem. This modem has not yet registered
+// on a tower, let alone carried a report, so it stays coupled to
+// DEPLOYMENT_MODE until it has.
 //
 // None of this weakens the crash path. GSM is still the fallback; it just
 // carries SMS and the voice call instead of an HTTP request - both of which
@@ -158,21 +170,52 @@ const bool GPRS_SELF_TEST = true;
 // Cloudflare. See STEP 1 in deployment.h; do not set this by hand.
 const bool GSM_DATA_ENABLED = DEPLOYMENT_MODE;
 
-// Development kill-switch: set to false while the SIM800L is unpowered/being
-// tuned (e.g. waiting on a multimeter to set the MT3608's output voltage).
-// All the SIM800L wiring and code stays exactly as-is - this just skips the
-// actual AT communication so boot and crash-handling aren't stuck waiting on
-// timeouts against a dead modem while testing everything else. Flip back to
-// true once the module is properly powered and registering.
-// 2026-11-17: OFF for WiFi-based demos. The modem answers and reads the SIM,
-// but will not register (signal 99 on a Globe SIM, so 2G exists - suspect the
-// u.FL connector or local coverage). Leaving it on costs ~30 s of boot waiting
-// on registration timeouts and prints a screen of errors. Nothing in the crash
-// path depends on it while WiFi is up: the incident goes over WiFi and the
-// backend sends the SMS and the TOC call. Turn back ON for offline testing.
-const bool SIM800L_ENABLED = false;
+// Development kill-switch: false skips all AT communication, so boot and
+// crash-handling are not stuck on timeouts against a modem that is absent,
+// unpowered or not yet wired. All the wiring and code stays exactly as-is.
+//
+// 2026-12-03: OFF, because the A7670SA replacing the SIM800L has arrived but
+// is not wired yet. Flip to true only once it is powered FROM THE CELL - not
+// the ESP32 header, which cannot source its ~2 A bursts - with the 1000 uF at
+// the module's own VCC/GND pins and a confirmed common ground with the ESP32.
+//
+// The SIM800L never registered here anyway (signal 99 on a Globe SIM,
+// suspected u.FL connector or local 2G coverage), so nothing on the bench has
+// depended on this being true for weeks. While WiFi is up the incident goes
+// over WiFi and the backend sends the SMS and places the TOC call.
+const bool CELLULAR_ENABLED = false;
 
 // ===== Emergency voice call =====
+//
+// Whether the modem can put audio INTO a call.
+//
+// FALSE on the A7670SA, and that is a hardware fact rather than a choice.
+// SIMCom's A7670 Series Hardware Design marks the SA variant "Not support"
+// for the analog MIC and SPK interfaces; only the A7670C-LAAE/LAAL/LAAS carry
+// the onboard codec. The SA exposes PCM only, and SIMCom's own note is to add
+// an external codec (NAU8810) on it for voice. So the
+// DFPlayer DAC_R -> 100 kOhm -> MIC+ path documented further down this file
+// has nowhere to land on this module.
+//
+// The modem will still DIAL, and that is exactly the problem: the TOC would
+// answer to ringing and silence, which reads as a prank or a dropped call and
+// is worse than no call at all. So callStart() refuses outright when this is
+// false, rather than dialling into a dead audio path.
+//
+// Losing it costs less than it sounds. The device-side call only ever fired
+// in the !backendReached branch of handleCrash(), and making the backend
+// reachable over cellular is the whole point of moving to this module. When
+// the report lands, the server places a Twilio AI call carrying the rider's
+// name, severity and coordinates - strictly better than a fixed recording
+// that could not say who, where or how badly. The fallback SMS is unaffected
+// and still goes out: the SA has GSM 850/900/1800/1900, so TOC_SMS_NUMBER
+// works on 2G in any LTE dead zone.
+//
+// To regain device-side voice: an A7670C-LAAE/LAAL/LAAS or an A7672, or a
+// NAU8810 on this module's PCM pins. Set this true only when audio has been
+// heard at the far end of a real call.
+const bool VOICE_CALL_HAS_CODEC = false;
+
 // TOC / dispatch number the device calls when a crash is confirmed.
 const char *const EMERGENCY_HOTLINE_NUMBER = "09456725632";
 
@@ -208,11 +251,18 @@ const unsigned long CALL_HOLD_MS = 30000;
 // no LAN mDNS needed, no hardcoded IPs that break when DHCP changes.
 const char *const API_PUBLIC_HOST = "impactsense.org";
 
-// 443 on the bench (WiFi, TLS). 80 in the field, because the SIM800L cannot
-// complete a TLS handshake against Cloudflare and WiFi will not be there -
-// see STEP 1 in deployment.h for the full reasoning and the Cloudflare-side
-// change this has to be paired with. connectivity.cpp picks a plain or TLS
-// WiFi client from this value, so the two never disagree.
+// 443 on the bench (WiFi, TLS). 80 in the field was forced by the SIM800L,
+// which could not complete a TLS handshake against Cloudflare - see STEP 1 in
+// deployment.h for the reasoning and the Cloudflare-side change it has to be
+// paired with.
+//
+// The A7670SA lifts that constraint: it does TLS 1.2 with SNI, so 443 can
+// stay set in deployment mode and STEP 1 can go away entirely. Left alone
+// until the modem has actually carried a report over cellular - flipping it
+// is a one-line edit, and guessing wrong costs a field failure.
+//
+// connectivity.cpp picks a plain or TLS client from this value for BOTH WiFi
+// and cellular, so the two never disagree.
 const uint16_t API_PORT = DEPLOYMENT_MODE ? 80 : 443;
 
 // ===== Device identity =====
@@ -461,7 +511,7 @@ const unsigned long AUDIO_SLOW_PLAY_WARN_MS = 400UL;
 // take their seconds, and only then does "report sent" replace it.
 //
 // That assumption does not hold on this bench, and not only in a dry run.
-// With SIM800L_ENABLED false there is no SMS to wait for, a dry run skips
+// With CELLULAR_ENABLED false there is no SMS to wait for, a dry run skips
 // both channels outright, and a backend on a local tunnel can answer in
 // under a second. The gap collapses to nothing and each clip is cut off a
 // few hundred milliseconds in - which sounds exactly like clips failing to

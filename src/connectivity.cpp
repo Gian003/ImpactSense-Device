@@ -5,14 +5,21 @@
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 
-#define TINY_GSM_MODEM_SIM800
+// A7670SA (LTE Cat-1), which replaced the SIM800L. TinyGSM has no A7670
+// class of its own: the A7672X one drives it, because the whole A76xx family
+// shares an AT command set. It brings two things the SIM800 class never had -
+// TinyGsmSSL, and a GsmClientSecure whose connect path sets TLS 1.2 and
+// AT+CSSLCFG="enableSNI",0,1. SNI is the one thing Cloudflare requires that
+// the SIM800L could not send.
+#define TINY_GSM_MODEM_A7672X
 #include <TinyGsmClient.h>
 
 static HardwareSerial SerialGSM(1);
 static TinyGsm modem(SerialGSM);
 static WiFiClientSecure secureWifiClient;
 static WiFiClient plainWifiClient;
-static TinyGsmClient gsmClient(modem);
+static TinyGsmClient plainGsmClient(modem);
+static TinyGsmClientSecure secureGsmClient(modem);
 
 // Which WiFi client HTTP should use, decided by the port rather than by a
 // second flag - a TLS client pointed at port 80 (or a plain one at 443) fails
@@ -28,6 +35,23 @@ static Client *wifiHttpClient()
     return &secureWifiClient;
   }
   return &plainWifiClient;
+}
+
+// The cellular equivalent, chosen the same way and for the same reason: one
+// value (API_PORT) decides plain-or-TLS on both paths, so WiFi and cellular
+// cannot drift apart.
+//
+// No certificate is loaded, so the chain is not validated - the same trade
+// secureWifiClient makes with setInsecure(), and deliberate: the A7672X
+// driver only issues AT+CSSLCFG="cacert" when a cert has been set, which
+// means no CA has to be squeezed into the module's cert store.
+static Client *gsmHttpClient()
+{
+  if (API_PORT == 443)
+  {
+    return &secureGsmClient;
+  }
+  return &plainGsmClient;
 }
 
 NetworkMode currentNetwork = NET_NONE;
@@ -102,13 +126,13 @@ static void runGprsSelfTest()
 // SMS would silently never work on a device that has working WiFi.
 void modemInit()
 {
-  if (!SIM800L_ENABLED)
+  if (!CELLULAR_ENABLED)
   {
-    Serial.println("SIM800L disabled in config.h - skipping modem init.");
+    Serial.println("Cellular disabled in config.h - skipping modem init.");
     return;
   }
 
-  Serial.println("Initializing SIM800 modem for SMS...");
+  Serial.println("Initializing cellular modem for SMS...");
 
   // A SIM800L takes several seconds from power-up before it answers AT at all.
   // The previous 1000ms was inside that window, so a perfectly healthy module
@@ -241,7 +265,7 @@ bool connectWiFi(unsigned long timeoutMs)
 
 bool connectGSM(unsigned long timeoutMs)
 {
-  if (!SIM800L_ENABLED)
+  if (!CELLULAR_ENABLED)
   {
     return false;
   }
@@ -296,7 +320,7 @@ void ensureConnectivity()
     return;
   }
 
-  if (SIM800L_ENABLED && (modem.isGprsConnected() || connectGSM(20000)))
+  if (CELLULAR_ENABLED && (modem.isGprsConnected() || connectGSM(20000)))
   {
     currentNetwork = NET_GSM;
 
@@ -306,7 +330,7 @@ void ensureConnectivity()
     // timeout writing plaintext into an HTTPS port. Reaching this branch is
     // still valuable - registration is exactly what sendSms() and callStart()
     // need, and on the crash path those are what actually get help moving.
-    activeClient = GSM_DATA_ENABLED ? (Client *)&gsmClient : nullptr;
+    activeClient = GSM_DATA_ENABLED ? gsmHttpClient() : nullptr;
     return;
   }
 
@@ -320,9 +344,9 @@ void ensureConnectivity()
 // reaching someone when the rider or their phone may be unreachable.
 bool sendSms(const String &number, const String &message)
 {
-  if (!SIM800L_ENABLED)
+  if (!CELLULAR_ENABLED)
   {
-    Serial.println("SIM800L disabled in config.h - skipping SMS.");
+    Serial.println("Cellular disabled in config.h - skipping SMS.");
     return false;
   }
 
@@ -349,13 +373,27 @@ bool sendSms(const String &number, const String &message)
 }
 
 // Dials a number and returns immediately — does NOT block.
-// Call callEnd() when done. Audio can be played between callStart() and callEnd()
-// and will be transmitted through SIM800L MIC+ if DAC_R is wired to MIC+.
+// Call callEnd() when done. Audio played between callStart() and callEnd()
+// reaches the far end only on a modem with an analog MIC input wired to
+// DFPlayer DAC_R - which the A7670SA does not have. See VOICE_CALL_HAS_CODEC.
 bool callStart(const String &number)
 {
-  if (!SIM800L_ENABLED)
+  if (!CELLULAR_ENABLED)
   {
-    Serial.println("SIM800L disabled in config.h - skipping emergency call.");
+    Serial.println("Cellular disabled in config.h - skipping emergency call.");
+    return false;
+  }
+
+  // Refused rather than dialled. This modem can place the call perfectly
+  // well; it just cannot put the recording into it, so the TOC would answer
+  // to silence. A dispatcher hearing nothing learns less than one reading the
+  // fallback SMS, and is likelier to write the line off as a wrong number.
+  if (!VOICE_CALL_HAS_CODEC)
+  {
+    Serial.println("Emergency call skipped: this modem has no analog audio "
+                   "codec, so the call would carry silence "
+                   "(VOICE_CALL_HAS_CODEC in config.h). The fallback SMS "
+                   "still carries the details.");
     return false;
   }
 
