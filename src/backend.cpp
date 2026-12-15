@@ -256,6 +256,27 @@ static void applyRemoteVolume(const String &response) {
   }
 }
 
+bool sendTestSmsViaBackend(const String &note, int &statusOut, String &bodyOut) {
+  statusOut = 0;
+  bodyOut = "";
+
+  ensureConnectivity();
+  if (activeClient == nullptr) {
+    Serial.println("[SMS] No data connection, so the backend cannot be asked.");
+    Serial.println("[SMS] That is a finding, not a failure: try SMS instead, which");
+    Serial.println("[SMS] goes out over the modem and needs no data at all.");
+    return false;
+  }
+
+  JsonDocument doc;
+  doc["device_code"] = getDeviceCode();
+  doc["note"]        = note;
+  String body;
+  serializeJson(doc, body);
+
+  return httpPostJson("/api/rider/device/test-sms", body, statusOut, bodyOut);
+}
+
 bool reportDeviceStatus() {
   ensureConnectivity();
   if (activeClient == nullptr) {

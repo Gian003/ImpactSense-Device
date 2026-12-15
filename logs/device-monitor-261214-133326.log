@@ -1,0 +1,104 @@
+(SPI_FAST_FLASH_BOOT)
+configsip: 0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+
+=====================================================
+ ImpactSense - MODEM ONLY
+=====================================================
+ Nothing else is compiled into this build. No sensors,
+ no audio, no WiFi, no backend. If something misbehaves
+ here, it is the modem, its supply, or its wiring.
+
+ UART1   modem T -> GPIO 26 , modem R -> GPIO 27
+ Expect  115200 baud (config.h GSM_BAUD)
+
+ Antenna on LTE. 5.10 V at the modem's U and G, from the
+ MT3608, NOT from the ESP32 header. Shared GND.
+=====================================================
+
+Giving the module 3 s to finish its own boot...
+
+== 1. Is anything there?
+  trying 115200 baud...
+  > AT
+    0
+  > AT
+    0
+  > AT
+    0
+  trying 9600 baud...
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  trying 57600 baud...
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  trying 38400 baud...
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  trying 19200 baud...
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  trying 4800 baud...
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+  > AT
+    (no reply)
+
+  NO ANSWER AT ANY RATE.
+  Before suspecting the module, check in this order:
+    a. Is 5.10 V actually present across the modem's U and G,
+       measured AT THE MODULE, with the cell in?
+    b. Is the green NETLIGHT doing anything at all? Dark means
+       no power reached it. Blinking means it is alive and this
+       is a wiring or UART fault, not a dead board.
+    c. T and R cross. modem T -> GPIO 26, modem R -> GPIO 27.
+       Swapped is the single most common cause.
+    d. Is GND shared between the modem and the ESP32?
+
+== VERDICT
+  modem answers AT .......... NO
+  SIM detected .............. --   (not reached)
+  hears a tower ............. --   (not reached)
+  registered on a network ... --   (not reached)
+  has its own GNSS .......... --   (not reached)
+  stayed up throughout ...... --   (not reached)
+
+  Nothing answered. This is power or wiring. See the list
+  printed above - do not conclude the module is dead yet.
+
+-----------------------------------------------------
+ PASSTHROUGH. Type AT commands; they go straight to the
+ modem and its replies come straight back.
+
+   AT              is it alive
+   AT+CSQ          signal, 99 is a FAIL
+   AT+CEREG?       LTE registration, want ,1 or ,5
+   AT+COPS=?       full network scan, takes up to 2 min
+   AT+CPSI?        band and cell actually in use
+
+ Local commands (not sent to the modem):
+   RETEST          run the whole sweep again
+-----------------------------------------------------

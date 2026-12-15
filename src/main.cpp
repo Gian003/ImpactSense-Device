@@ -1,6 +1,8 @@
 #include <Arduino.h>
 
 #include "config.h"
+
+#include <esp_system.h>
 #include "device_identity.h"
 #include "sensors.h"
 #include "gps.h"
@@ -10,7 +12,9 @@
 #include "contact_cache.h"
 #include "audio.h"
 #include "mic.h"
+#include "button.h"
 #include "power_state.h"
+#include "standby.h"
 #include "telemetry.h"
 #include "dev_console.h"
 
@@ -28,6 +32,46 @@ void setup() {
   Serial.println();
   Serial.println("ImpactSense - Full Firmware (Modules 1-7)");
 
+  // Why the last run ended. Printed first because every other line in this
+  // log is worth less if the board has been silently restarting underneath
+  // it: a reset mid-session drops back to the provisioning window, re-runs
+  // startup, and looks on screen like a device that simply ignored you.
+  //
+  // BROWNOUT is the one that matters on this build. The modem can pull ~2 A
+  // in a transmit burst, and if the rail sags far enough the ESP32 resets
+  // too - so "the modem stopped responding" and "the board rebooted" can be
+  // the same event, seen from two sides.
+  switch (esp_reset_reason()) {
+    case ESP_RST_POWERON:
+      Serial.println("Reset reason: power-on. Normal.");
+      break;
+    case ESP_RST_SW:
+      Serial.println("Reset reason: software restart. Normal after an upload.");
+      break;
+    case ESP_RST_EXT:
+      Serial.println("Reset reason: the EN/reset pin. Someone or something pulled it.");
+      break;
+    case ESP_RST_BROWNOUT:
+      Serial.println("*** Reset reason: BROWNOUT. The supply collapsed. ***");
+      Serial.println("    This is a power fault, not a firmware one. On this build");
+      Serial.println("    the usual cause is the modem's transmit burst dragging a");
+      Serial.println("    rail the ESP32 shares. Check 5.10 V AT THE MODEM'S PINS");
+      Serial.println("    under load, and that the 1000 uF is across them.");
+      break;
+    case ESP_RST_PANIC:
+      Serial.println("*** Reset reason: PANIC. The firmware crashed. ***");
+      Serial.println("    A backtrace was printed just before this boot - scroll up.");
+      break;
+    case ESP_RST_INT_WDT:
+    case ESP_RST_TASK_WDT:
+    case ESP_RST_WDT:
+      Serial.println("*** Reset reason: WATCHDOG. Something blocked too long. ***");
+      break;
+    default:
+      Serial.println("Reset reason: other/unknown.");
+      break;
+  }
+
   // First, before anything reaches the backend: this unit has to know which
   // device_code it is, and boot is the only point where that can be changed.
   deviceIdentityInit();
@@ -35,6 +79,7 @@ void setup() {
 
   sensorsInit();
   powerStateInit();
+  standbyInit();
   crashResponseInit();
   gpsInit();
   audioInit();
@@ -111,7 +156,18 @@ void loop() {
   // whole crash response with nothing actually sent. Compiled past in
   // deployment. Polled before the button check so a press typed this
   // iteration is seen by it rather than waiting for the next one.
+  // Read anything the modem said unprompted. This MUST run every iteration:
+  // with no consumer the UART's RX buffer fills with URCs and the modem goes
+  // permanently unreachable, which is what happened on 2026-12-14. See
+  // modemDrainUrcs() in connectivity.cpp.
+  modemDrainUrcs();
+
   devConsolePoll();
+
+  // Read once per iteration and shared below. buttonIsDown() also services the
+  // simulated-press timers, so having a single reader per pass keeps a timed
+  // bench press from expiring between two callers in the same iteration.
+  const bool buttonDown = buttonIsDown();
 
   checkManualSos(); // detects button held ≥ MANUAL_SOS_HOLD_MS outside a crash window
 
@@ -120,6 +176,27 @@ void loop() {
   MotionReading motion;
   readMotion(motion);
   powerStateUpdate(motion);
+
+  // Double-tap to park the helmet, any press to bring it back. Placed after the
+  // motion read because entering standby is refused on a device that is moving,
+  // and that decision needs this iteration's sample, not the last one's.
+  standbyTick(buttonDown, motion);
+
+  // Standby does the one thing the idle tier refuses to do: it stops watching.
+  // Crash detection, GPS, telemetry and the heartbeat are all skipped, and both
+  // radios are already down.
+  //
+  // What is deliberately ABOVE this line and still runs: modemDrainUrcs(),
+  // devConsolePoll() and checkManualSos(). The URC drain is not optional - a
+  // modem nobody reads fills its RX buffer and is unreachable the next time it
+  // is needed, which is precisely the 2026-12-14 failure. The console is how a
+  // bench operator recovers a confused device. And the SOS hold keeps working
+  // because the press that wakes the helmet is the same press a rider in
+  // trouble is already making.
+  if (inStandby()) {
+    delay(100);
+    return;
+  }
 
   // A stationary device's position is not changing, so parsing NMEA it already
   // agrees with is pure work. Resumes the instant anything moves.

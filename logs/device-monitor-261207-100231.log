@@ -1,0 +1,1854 @@
+0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+
+ImpactSense - Full Firmware (Modules 1-7)
+Reset reason: power-on. Normal.
+
+===============================================
+ PROVISIONING MODE - waiting for a command...
+ Type:  SET <device_code>,<model>
+   or:  SHOW
+   or:  SECRET <64 hex characters>
+   or:  FORGET          (wipe identity, re-enrol from scratch)
+ then press Enter. Full instructions are in
+ include/device_identity.h. No input needed to
+ skip - the device boots normally on its own.
+ Waiting 20s for a first keystroke, then 90s
+ between them. Nothing typed? It just continues.
+===============================================
+-- Current device identity --
+  device_code      : Imp-005
+  model            : ImpactSense Pro X1
+  firmware_version : 28a46e6-dirty  (from the build, not editable)
+  signing secret   : stored (reports are signed)
+[Provision] Window closed - continuing startup with the identity above.
+
+ERROR: MPU6050 not found on 0x68 or 0x69.
+Check: SDA->GPIO21, SCL->GPIO22, VCC->3.3V, GND->GND.
+Most common fix: SDA and SCL wires are swapped.
+Scanning I2C bus...
+Scan done. If nothing found, check wiring and power.
+
+**********************************************************
+*  CRASH DETECTION IS OFF - the motion sensor is missing. *
+*  Startup continues so the other modules can be brought  *
+*  up on the bench. Every telemetry block will repeat it. *
+*  DO NOT give this unit to a rider in this state.        *
+**********************************************************
+
+NEO-6M GPS: 1 byte(s) arrived, but NOT ONE VALID NMEA SENTENCE.
+  This is not a working GPS. Bytes with no sentence mean:
+  1. Wrong baud. The NEO-6M is 9600 by default.
+  2. GPIO 16 floating and picking up noise, the module
+     silent or unwired - one stray byte looks exactly like this.
+  3. Module TX -> GPIO 16 (its RX goes to 17, not the reverse).
+  4. VCC on 3V3. It is a 5 V board and is silent on 3V3.
+  Location will be reported as the stub, location_verified false.
+DFPlayer Mini not found - NO REPLY AT ALL (0 bytes back).
+  The module is not talking. Check, in this order:
+   1. VCC on 3V3 instead of 5V - it browns out before it can answer.
+   2. Module GND not shared with the ESP32's ground.
+   3. GPIO 32 -> module RX (pin 2) and GPIO 33 <- module TX (pin 3).
+   4. Pins miscounted on an unlabelled header - see figure_dfplayer_pinout.png.
+  Audio alerts are disabled.
+MAX9814 mic ready on GPIO 35 (resting level 1338).
+Initializing cellular modem for SMS...
+Modem answered at 115200 baud.
+Modem is talking but would not restart - usually an undersized supply.
+  Trying a plain init instead...
+Waiting for cellular network (for SMS)... done.
+Cellular modem ready (registered, signal 26/31).
+Loaded cached emergency contact from flash: rider=Gian Regalado Rodriguez phone=0963*****50
+Connecting to WiFi 'BIDA_dFDEEF'.............
+WiFi connected. Device IP: 192.168.1.8
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+Setup complete. Monitoring for crashes...
+
+---------------- LIVE SENSOR READINGS ----------------
+ accel  per-axis X/Y/Z and |mag| in m/s2. At rest |mag|
+        sits near 9.8 - that is gravity, not movement.
+        Crash needs |mag| > 25.0 AND gyro > 200.
+        Precaution trips at 15.0 or 100.
+ gyro   per-axis X/Y/Z and |mag| in deg/s.
+ peak   highest seen since the previous block, so a spike
+        between prints is not missed.
+ stale  I2C read failed; last good magnitudes substituted.
+ cell   the modem, cached - no AT traffic is generated to
+        print it. "off (config.h)" means this boot never
+        addressed the modem at all, so it says nothing about
+        whether the hardware works.
+------------------------------------------------------
+
+Bench console is on: type HELP for the button and crash simulations.
+  CRASH sends nothing. BTN cancels. Both work while the alarm sounds.
+
+[   62.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   64.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   65.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   67.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   68.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   70.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   71.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   73.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   74.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   76.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   77.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   79.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   80.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   82.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   83.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   85.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   86.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   88.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   89.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   91.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   92.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   94.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   95.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   97.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[   99.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  100.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  102.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  103.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  105.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  106.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  108.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  109.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  111.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  112.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  114.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  115.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  117.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  118.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  120.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  121.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000002,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:04:36.000000Z"}}
+Speaker volume set to 20 by the rider's app.
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  146.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  148.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  149.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  151.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  153.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  154.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  156.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  157.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  159.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  160.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  162.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  163.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  165.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  166.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  168.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  169.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  171.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  172.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  174.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  175.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  177.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  178.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  180.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  181.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000004,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:05:36.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  206.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  208.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  209.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  211.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  212.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  214.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  215.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  217.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  219.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  220.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  222.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  223.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  225.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  226.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  228.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  229.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  231.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  232.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  234.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  235.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  237.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  238.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  240.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  241.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000006,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:06:36.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  266.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  268.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  270.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  271.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  273.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  274.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  276.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  277.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  279.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  280.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  282.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  283.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  285.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  286.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  288.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  289.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  291.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  292.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  294.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  295.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  297.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  298.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  300.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  301.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000008,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:07:36.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  327.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  328.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  330.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  331.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  333.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  334.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  336.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  337.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  339.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  340.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  342.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  343.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  345.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  346.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  348.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  349.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  351.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  352.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  354.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  355.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  357.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  358.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  360.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  362.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000010,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:08:36.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  387.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  388.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  390.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  391.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  393.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  394.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  396.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  397.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  399.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  400.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  402.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  403.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  405.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  406.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  408.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  409.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  411.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  412.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  414.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  415.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  417.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  419.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  420.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  422.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000012,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:09:36.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  447.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  448.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  450.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  451.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  453.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  454.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  456.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  457.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  459.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  460.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  462.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  463.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  465.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  466.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  468.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  469.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  471.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  472.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  474.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  476.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  477.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  479.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  480.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  482.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000014,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:10:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  507.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  509.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  510.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  512.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  513.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  515.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  516.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  518.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  519.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  521.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  522.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  524.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  525.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  527.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  528.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  530.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  531.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  533.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  534.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  536.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  538.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  539.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  541.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  542.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000016,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:11:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  567.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  568.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  570.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  571.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  573.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  574.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  576.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  577.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  579.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  580.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  582.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  583.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  585.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  586.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  588.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  589.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  591.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  593.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  594.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  596.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  597.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  599.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  600.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  602.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000018,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:12:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  627.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  629.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  630.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  632.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  633.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  635.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  636.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  638.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  640.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  641.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  643.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  644.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  646.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  647.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  649.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  650.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  652.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  653.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  655.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  656.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  658.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  659.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  661.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  662.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000020,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:13:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  687.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  688.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  690.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  691.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  693.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  694.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  696.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  697.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  699.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  700.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  702.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  703.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  705.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  706.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  708.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  709.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  711.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  712.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  714.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  715.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  717.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  719.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  720.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  722.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000022,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:14:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  747.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  748.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  750.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  751.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  753.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  755.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  756.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  758.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  759.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  761.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  762.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  764.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  765.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  767.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  768.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  770.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  771.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  773.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  774.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  776.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  777.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  779.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  780.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  782.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000024,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:15:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+[SIM] Unknown: 'SMSCRASHCRASH'. Type HELP.
+
+[  807.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  809.1s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  810.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  812.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  813.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  815.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  816.7s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  818.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  819.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  821.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  822.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  824.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  825.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  827.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  828.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  830.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  831.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  833.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  835.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  836.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  838.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  839.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  841.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  842.6s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+[SIM] Unknown: 'CRASHCRASH'. Type HELP.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000026,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:16:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+[SIM] Simulated crash. Nothing will be sent - every outbound
+[SIM] channel is suppressed and reported instead.
+[SIM] Type BTN during the window to cancel it.
+
+>> CRASH DETECTED
+   Rider has 30 seconds to cancel - press the button at any time,
+   Voice cancel is OFF - the button is the only way to stop this.
+
+>> NO RESPONSE from the rider - treating this as a real crash.
+   1. Texting the emergency contact...
+[SIM] SUPPRESSED: SMS to the rider's emergency contact - nobody was contacted.
+   2. Reporting to the command centre...
+[SIM] SUPPRESSED: crash report to the backend (no incident, no dashboard, no Twilio) - nobody was contacted.
+[SIM] Assuming the backend would have answered, from the current connection.
+      Command centre has it. The dashboard and its callout take over.
+
+>> Response complete. Back to monitoring.
+
+[  897.2s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  898.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  900.3s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  901.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000028,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:17:37.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[  927.4s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  928.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  930.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  932.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  933.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  935.0s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+
+[  936.5s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+[SMS] Sending from the modem to 0945*****32...
+[SMS] Modem state: registered 26/31
+[SMS] Proving: modem, SIM, antenna, carrier, and the supply under
+[SMS] transmit load. Watch the rail here - this is the heaviest
+[SMS] thing the module does short of a data session.
+Sending SMS to 0945*****32: ImpactSense bench test - via device modem. No action needed.
+SMS send failed.
+[SMS] FAILED after 62022 ms.
+[SMS] In order: is there load on the SIM? Does the modem still
+[SMS] answer (STATE)? Did the NETLIGHT go dark mid-send - that is
+[SMS] the supply collapsing, not the network refusing.
+
+[  999.8s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.
+Device status HTTP 200: {"success":true,"message":"Status updated","data":{"id":96,"device_code":"Imp-005","mac_address":"20:50:0D:CF:A9:D0","pairing_key":"EDOOCLJA","last_signature_counter":372000030,"signature_required_since":"2026-12-07T01:37:35.000000Z","sim_phone_number":null,"rider_id":87,"model":"ImpactSense Pro X1","firmware_version":"28a46e6-dirty","battery_level":100,"speaker_volume":20,"is_active":true,"paired_at":"2026-12-07T01:39:10.000000Z","created_at":"2026-11-24T09:08:00.000000Z","updated_at":"2026-12-07T02:19:14.000000Z"}}
+Emergency contact cache refreshed: rider=Gian Regalado Rodriguez contact=mama phone=0963*****50
+
+[ 1023.9s] temp n/a   net wifi   cell registered 26/31   power active   gps NO DATA   NO MOTION SENSOR - crash detection is OFF
+            accel  --  no reading: the MPU6050 is absent, so there is
+            gyro   --  nothing to measure. Any number here would be
+                       invented. Fix the sensor, then read this block.

@@ -1,0 +1,86 @@
+0, SPIWP:0xee
+clk_drv:0x00,q_drv:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+
+ImpactSense - Full Firmware (Modules 1-7)
+[   532][E][Preferences.cpp:483] getString(): nvs_get_str len fail: device_code NOT_FOUND
+[   544][E][Preferences.cpp:483] getString(): nvs_get_str len fail: model NOT_FOUND
+[   551][E][Preferences.cpp:483] getString(): nvs_get_str len fail: sign_secret NOT_FOUND
+WARNING: this unit has no device_code yet. Backend calls will be rejected until it is provisioned - use SET below.
+
+===============================================
+ PROVISIONING MODE - waiting for a command...
+ Type:  SET <device_code>,<model>
+   or:  SHOW
+   or:  SECRET <64 hex characters>
+   or:  FORGET          (wipe identity, re-enrol from scratch)
+ then press Enter. Full instructions are in
+ include/device_identity.h. No input needed to
+ skip - the device boots normally on its own.
+ Waiting 20s for a first keystroke, then 90s
+ between them. Nothing typed? It just continues.
+===============================================
+-- Current device identity --
+  device_code      : UNPROVISIONED
+  model            : (not set)
+  firmware_version : 28a46e6-dirty  (from the build, not editable)
+  signing secret   : NOT SET (reports are unsigned)
+[Provision] Window closed - continuing startup with the identity above.
+
+ERROR: MPU6050 not found on 0x68 or 0x69.
+Check: SDA->GPIO21, SCL->GPIO22, VCC->3.3V, GND->GND.
+Most common fix: SDA and SCL wires are swapped.
+Scanning I2C bus...
+Scan done. If nothing found, check wiring and power.
+
+**********************************************************
+*  CRASH DETECTION IS OFF - the motion sensor is missing. *
+*  Startup continues so the other modules can be brought  *
+*  up on the bench. Every telemetry block will repeat it. *
+*  DO NOT give this unit to a rider in this state.        *
+**********************************************************
+
+NEO-6M GPS: 1 byte(s) arrived, but NOT ONE VALID NMEA SENTENCE.
+  This is not a working GPS. Bytes with no sentence mean:
+  1. Wrong baud. The NEO-6M is 9600 by default.
+  2. GPIO 16 floating and picking up noise, the module
+     silent or unwired - one stray byte looks exactly like this.
+  3. Module TX -> GPIO 16 (its RX goes to 17, not the reverse).
+  4. VCC on 3V3. It is a 5 V board and is silent on 3V3.
+  Location will be reported as the stub, location_verified false.
+DFPlayer Mini not found - NO REPLY AT ALL (0 bytes back).
+  The module is not talking. Check, in this order:
+   1. VCC on 3V3 instead of 5V - it browns out before it can answer.
+   2. Module GND not shared with the ESP32's ground.
+   3. GPIO 32 -> module RX (pin 2) and GPIO 33 <- module TX (pin 3).
+   4. Pins miscounted on an unlabelled header - see figure_dfplayer_pinout.png.
+  Audio alerts are disabled.
+MAX9814 mic ready on GPIO 35 (resting level 13).
+Initializing cellular modem for SMS...
+Modem answered at 115200 baud.
+Modem is talking but would not restart - usually an undersized supply.
+  Trying a plain init instead...
+Waiting for cellular network (for SMS)...
+GSM registration failed (signal 99/31). The SIM card itself read fine.
+  99 = no measurement: no 2G network found, or the radio reset before it could look.
+  The SIM800L's LED tells you which:
+    blinks every ~1 s    searching - power is fine, it hears no 2G network
+    blinks every ~3 s    registered - it was only slow; reset and retry
+    stops or restarts    resetting under load - the supply, not the SIM
+  To test the network without this hardware: put the SIM in a phone set to
+  2G only. No service there means no 2G here, for any module.
+Loaded cached emergency contact from flash: rider=Gian Regalado Rodriguez phone=0963*****50
+Connecting to WiFi 'BIDA_dFDEEF'.........
+WiFi connected. Device IP: 192.168.1.8
+
+=========================================================
+ ENROLLING - this unit has no identity yet.
+   MAC      : 20:50:0D:CF:A9:D0
+   firmware : 28a46e6-dirty
+   Register it on the TOC device page. Open enrolment there
+   first, or this will be refused.
+=========================================================

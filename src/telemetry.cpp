@@ -121,9 +121,32 @@ static void printDetailedBlock(const MotionReading &motion,
                            : sawStale ? "   STALE I2C READS - check SDA/SCL wiring"
                                       : "";
 
-  Serial.printf("\n[%7.1fs] temp %.1fC   net %s   power %s   gps %s%s\n",
-                millis() / 1000.0f, motion.tempC, net, powerStateName(), gpsState,
-                sensorNote);
+  // Temperature comes off the MPU6050's own die. With no MPU there is no
+  // temperature, and printing "0.0C" presented a missing sensor as a freezing
+  // workshop. n/a is the true answer.
+  char tempField[12];
+  if (motionSensorPresent()) {
+    snprintf(tempField, sizeof(tempField), "%.1fC", motion.tempC);
+  } else {
+    snprintf(tempField, sizeof(tempField), "n/a");
+  }
+
+  Serial.printf("\n[%7.1fs] temp %s   net %s   cell %s   power %s   gps %s%s\n",
+                millis() / 1000.0f, tempField, net, modemStatus(),
+                powerStateName(), gpsState, sensorNote);
+
+  // The two lines below are the heart of this block, and with no sensor
+  // attached every number in them is invented: a substituted magnitude, a
+  // peak that never moves, and a percentage of a threshold nothing is being
+  // measured against. Printed in that state they read as a device sitting
+  // calmly at 39% of crash level, which is worse than printing nothing,
+  // because it looks like data. So it prints nothing, and says why.
+  if (!motionSensorPresent()) {
+    Serial.println("            accel  --  no reading: the MPU6050 is absent, so there is");
+    Serial.println("            gyro   --  nothing to measure. Any number here would be");
+    Serial.println("                       invented. Fix the sensor, then read this block.");
+    return;
+  }
 
   Serial.printf("            accel  X %+7.2f  Y %+7.2f  Z %+7.2f   "
                 "|mag| %6.2f m/s2   peak %6.2f   %3.0f%% of %.0f\n",
@@ -167,6 +190,10 @@ void telemetryBanner() {
   Serial.println(" peak   highest seen since the previous block, so a spike");
   Serial.println("        between prints is not missed.");
   Serial.println(" stale  I2C read failed; last good magnitudes substituted.");
+  Serial.println(" cell   the modem, cached - no AT traffic is generated to");
+  Serial.println("        print it. \"off (config.h)\" means this boot never");
+  Serial.println("        addressed the modem at all, so it says nothing about");
+  Serial.println("        whether the hardware works.");
   Serial.println("------------------------------------------------------");
   Serial.println();
 }

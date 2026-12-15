@@ -1,0 +1,185 @@
+v:0x00,d_drv:0x00,cs0_drv:0x00,hd_drv:0x00,wp_drv:0x00
+mode:DIO, clock div:2
+load:0x3fff0030,len:1184
+load:0x40078000,len:13232
+load:0x40080400,len:3028
+entry 0x400805e4
+
+=====================================================
+ ImpactSense - MODEM ONLY
+=====================================================
+ Nothing else is compiled into this build. No sensors,
+ no audio, no WiFi, no backend. If something misbehaves
+ here, it is the modem, its supply, or its wiring.
+
+ UART1   modem T -> GPIO 26 , modem R -> GPIO 27
+ Expect  115200 baud (config.h GSM_BAUD)
+
+ Antenna on LTE. 5.10 V at the modem's U and G, from the
+ MT3608, NOT from the ESP32 header. Shared GND.
+=====================================================
+
+Giving the module 3 s to finish its own boot...
+
+== 1. Is anything there?
+  trying 115200 baud...
+  > AT
+    AT
+    OK
+  ANSWERED at 115200 baud.
+  > ATI
+    ATI
+    Manufacturer: SIMCOM INCORPORATED
+    Model: A7670SA-MASA
+    Revision: V1.11.2
+    IMEI: 866557081302814
+    OK
+  > AT+CGMM
+    AT+CGMM
+    A7670SA-MASA
+    OK
+  > AT+CGMR
+    AT+CGMR
+    +CGMR: A131B03A7670M6C_M
+    OK
+  > AT+CGSN
+    AT+CGSN
+    866557081302814
+    OK
+
+== 2. Is the SIM seen?
+  > AT+CPIN?
+    AT+CPIN?
+    +CPIN: READY
+    OK
+  SIM READY.
+  > AT+CICCID
+    AT+CICCID
+    +ICCID: 89634192705513738007
+    OK
+  > AT+CNUM
+    AT+CNUM
+
+== 3. Antenna and network
+  Watching for up to 90 s. A cold module can take 30-60 s to find a cell.
+  > AT+CSQ
+    (no reply)
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    (no reply)
+
+  > AT+CSQ
+    (no reply)
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    (no reply)
+
+  > AT+CSQ
+    (no reply)
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    (no reply)
+
+  > AT+CSQ
+    (no reply)
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    (no reply)
+
+  > AT+CSQ
+    (no reply)
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    (no reply)
+
+  > AT+CSQ
+    (no reply)
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    (no reply)
+
+  > AT+CSQ
+    +CME ERROR: AT command timeout
+    signal 99 - NO SIGNAL. This is a FAIL, not a pass.
+    99 means the module cannot hear a tower at all, which
+    is usually the antenna: wrong socket, not seated, or
+    the module is indoors against a wall.
+  > AT+CEREG?
+    AT+CEREG?
+    +CEREG: 0,1
+    OK
+    LTE: REGISTERED (home network).
+  > AT+COPS?
+    AT+COPS?
+    +COPS: 0,2,"51502",7
+    OK
+  > AT+CPSI?
+    AT+CPSI?
+    +CPSI: LTE,Online,515-02,0x7EF,98668155,461,EUTRAN-BAND8,3749,3,3,19,47,46,1
+    OK
+
+== 4. Does this module have its own GNSS?
+  (Answers the open question in MODEM_A7670SA.md Part 7.)
+  > AT+CGNSSPWR=1
+    AT+CGNSSPWR=1
+    OK
+  GNSS powered. Giving it 20 s for a first fix - indoors it
+  will almost certainly report empty fields, which only means
+  no sky, not no receiver.
+  > AT+CGPSINFO
+    AT+CGPSINFO
+    +CGPSINFO: ,,,,,,,,
+    OK
+  > AT+CGNSSPWR=0
+    AT+CGNSSPWR=0
+    OK
+
+== VERDICT
+  modem answers AT .......... YES
+  SIM detected .............. YES
+  hears a tower ............. NO  (signal 99)
+  registered on a network ... YES
+  has its own GNSS .......... YES
+  stayed up throughout ...... YES
+
+  The modem works. Set CELLULAR_ENABLED = true in config.h,
+  flash the real firmware, and go on to GSM_DATA_ENABLED.
+
+-----------------------------------------------------
+ PASSTHROUGH. Type AT commands; they go straight to the
+ modem and its replies come straight back.
+
+   AT              is it alive
+   AT+CSQ          signal, 99 is a FAIL
+   AT+CEREG?       LTE registration, want ,1 or ,5
+   AT+COPS=?       full network scan, takes up to 2 min
+   AT+CPSI?        band and cell actually in use
+
+ Local commands (not sent to the modem):
+   RETEST          run the whole sweep again
+-----------------------------------------------------
+
+
++CMTI: "SM",6
+
++CMTI: "SM",7
+
++CMTI: "SM",8

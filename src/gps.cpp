@@ -29,7 +29,10 @@ void gpsInit() {
       gps.encode(SerialGPS.read());
       bytes++;
     }
-    if (bytes > 10) break; // streaming confirmed; no reason to keep waiting
+    // Wait for a COMPLETE sentence, not merely for bytes. Breaking at
+    // ">10 bytes" stopped mid-sentence, which proved only that the pin was
+    // not idle - not that anything intelligible was arriving.
+    if (gps.passedChecksum() > 0) break;
     delay(10);
   }
 
@@ -43,7 +46,26 @@ void gpsInit() {
     return;
   }
 
-  Serial.printf("NEO-6M GPS connected - receiving NMEA (%d bytes).\n", bytes);
+  // Bytes arriving is NOT the same as NMEA arriving, and treating them as the
+  // same is why the boot log could announce "GPS connected" on the strength of
+  // a single byte while every telemetry line below it said "gps NO DATA". Two
+  // answers to one question, and the cheerful one was the false one:
+  // gpsReceivingData() wants >10 PARSED characters, which that byte was not.
+  if (gps.passedChecksum() == 0) {
+    Serial.printf("NEO-6M GPS: %d byte(s) arrived, but NOT ONE VALID NMEA "
+                  "SENTENCE.\n", bytes);
+    Serial.println("  This is not a working GPS. Bytes with no sentence mean:");
+    Serial.println("  1. Wrong baud. The NEO-6M is 9600 by default.");
+    Serial.println("  2. GPIO 16 floating and picking up noise, the module");
+    Serial.println("     silent or unwired - one stray byte looks exactly like this.");
+    Serial.println("  3. Module TX -> GPIO 16 (its RX goes to 17, not the reverse).");
+    Serial.println("  4. VCC on 3V3. It is a 5 V board and is silent on 3V3.");
+    Serial.println("  Location will be reported as the stub, location_verified false.");
+    return;
+  }
+
+  Serial.printf("NEO-6M GPS connected - %lu valid NMEA sentence(s), %d bytes.\n",
+                (unsigned long)gps.passedChecksum(), bytes);
 
   if (hasGpsFix()) {
     Serial.printf("  FIX ACQUIRED: %.5f, %.5f", getLatitude(), getLongitude());

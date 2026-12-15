@@ -444,9 +444,37 @@ void runProvisioningWindow() {
         // Echo exactly what arrived, with its length. A command that looks
         // right on screen but lost or gained a character is otherwise
         // indistinguishable from one that was typed wrongly.
-        Serial.printf("[Provision] Not recognized: \"%s\" (%u chars)\n",
-                      line.c_str(), (unsigned) line.length());
-        Serial.println("[Provision] Use:  SET <device_code>,<model>   SHOW   SECRET <64 hex>   PLAY <1-8>   PLAY INFO   FORGET");
+        // A bench-console verb typed here is not a typo and not a mistake:
+        // it is the right command in the wrong window, and the two windows
+        // look identical on screen because both are just a blinking cursor.
+        // Saying "not recognized" to a correctly-spelled CRASH sends people
+        // looking for a fault that is not there.
+        String verb = line;
+        verb.trim();
+        int sp = verb.indexOf(' ');
+        if (sp > 0) {
+          verb = verb.substring(0, sp);
+        }
+        verb.toUpperCase();
+
+        const bool benchVerb =
+            verb == "CRASH" || verb == "SOS" || verb == "BTN" ||
+            verb == "STATE" || verb == "SMS" || verb == "SMSAPI" ||
+            verb == "HELP";
+
+        if (benchVerb) {
+          Serial.printf("[Provision] \"%s\" is a BENCH CONSOLE command, and this is the\n",
+                        verb.c_str());
+          Serial.println("[Provision] provisioning window - it only handles identity.");
+          Serial.println("[Provision] Wait for startup to finish. When you see");
+          Serial.println("[Provision]     Bench console is on: type HELP ...");
+          Serial.printf ("[Provision] type %s again and it will run.\n", verb.c_str());
+          Serial.println("[Provision] Nothing is wrong, and nothing was lost.");
+        } else {
+          Serial.printf("[Provision] Not recognized: \"%s\" (%u chars)\n",
+                        line.c_str(), (unsigned) line.length());
+          Serial.println("[Provision] Use:  SET <device_code>,<model>   SHOW   SECRET <64 hex>   PLAY <1-8>   PLAY INFO   FORGET");
+        }
       }
 
       line = "";

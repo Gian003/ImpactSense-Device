@@ -28,3 +28,15 @@ bool reportDeviceStatus();
 // today, and SET / SECRET over serial still work.
 bool attemptDeviceEnrolment();
 bool fetchEmergencyContact(String &riderName, String &contactName, String &contactPhone);
+
+// Asks the BACKEND to send a test SMS through Semaphore. The Semaphore API key
+// stays on the server, which is the only place it can safely live: this repo
+// has a public GitHub origin, and firmware is readable off the flash of any
+// unit someone picks up. Proves the whole data path - WiFi or LTE, TLS, device
+// signing, the backend, and the gateway - which is exactly the half that a
+// modem-sent SMS does not touch.
+//
+// Returns false if the request never got out. A request that got out and was
+// refused returns true with statusOut set, because "the server said 403" and
+// "there is no network" are different answers and the console prints both.
+bool sendTestSmsViaBackend(const String &note, int &statusOut, String &bodyOut);

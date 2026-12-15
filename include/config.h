@@ -32,18 +32,19 @@
 //   under a millisecond - a steady reading can sit on top of dips deep enough
 //   to reset the radio.
 //
-//   The A7670SA needs a supply in its ~3.4-4.2V operating range (the
-//   SIM800L it replaced wanted ~3.4-4.4V) - NOT the ESP32 3.3V rail (too
-//   low/no current headroom) and NOT the ESP32 5V/VIN pin either (too
-//   high, and that pin can't source the ~2A TX-burst current anyway).
-//   If running off a single-cell Li-ion/LiPo (3.0-4.2V range): wire it
-//   DIRECTLY to the SIM800L's VCC/GND, no converter needed - that range
-//   already overlaps the module's spec, and a boost converter (e.g. MT3608)
-//   can't regulate below its own input, so trying to "boost" a 4.2V-charged
-//   cell down to a 4.0V setpoint just leaves it unregulated at the top of
-//   the charge curve. A buck converter is only needed if the supply is
-//   genuinely higher (e.g. 5V/USB); a boost converter is only needed if it's
-//   genuinely lower (e.g. 2xAA/NiMH, ~1.2-3V).
+//   CORRECTED 2026-12-07, from the vendor manual. The board is an AND
+//   Technologies BK-7670 v1 carrying the A7670SA - a breakout with its own
+//   power-conversion chip (U2), not a bare module. Its VCC pin wants
+//   **5.0-10V, 5.0V recommended, able to supply 2A**. NOT the 3.4-4.2V this
+//   comment used to claim, and there is no VBAT pin to feed instead: a cell
+//   straight onto the header is below the regulator's minimum and the board
+//   simply never starts.
+//   So the MT3608 is REQUIRED here, not optional, and the 5.10V it is
+//   already set to is exactly right. NOT the ESP32 3V3 rail (far too low)
+//   and NOT the ESP32 5V/VIN pin (it cannot source the 2A burst).
+//   Watch the MT3608 under load: 2A at 5V is past its switch-current limit,
+//   and that rail also carries the ESP32, DFPlayer and GPS. The bulk cap at
+//   the modem's own pins is what covers the bursts.
 //   Either way: a bulk cap (1000-3300uF) soldered right at the modem's own
 //   VCC/GND pins, and a confirmed common GND with the ESP32, matter more than
 //   the exact regulator topology. "Modem not responding" at boot almost
@@ -111,8 +112,9 @@ const char *const WIFI_PASSWORD = "tF2teH9s"; // ← UPDATE if testing at home
 // DITO is still out, but the old reason given here - "no 2G at all" - is no
 // longer why. The A7670SA is LTE Cat-1 on FDD B1/B2/B3/B4/B5/B7/B8/B28/B66,
 // which covers Globe (B1/B3/B28) and Smart (B1/B3/B5/B7/B28) properly. DITO's
-// capacity is mostly B41 TDD, and the datasheets disagree on whether the SA
-// variant has any TDD band at all - so it is untested rather than impossible.
+// capacity is mostly B41 TDD, and the vendor's own comparison table lists
+// LTE-TDD as "NA" for the SA (2026-12-07). So DITO is settled, not untested:
+// it will not work.
 // Do not put a DITO SIM in a unit that has to work.
 //
 // The APN only matters for GPRS data. SMS and voice calls - which the crash
@@ -135,7 +137,54 @@ const char *const GPRS_PASS = "";
 // When true, modemInit() attaches to GPRS once after registering, reports
 // whether it got an IP address, and detaches. Adds up to ~30 s to boot and
 // uses a few KB. Turn it on while choosing a carrier, then back off.
-const bool GPRS_SELF_TEST = true;
+// TURNED OFF 2026-12-07, and this is the reason, because it will be tempting
+// to turn it back on. Two consecutive boots on the bench:
+//
+//   boot 1   modem answered, registered, signal 26/31, then 181 s of GPRS
+//            attach, which failed.
+//   boot 2   "not responding at any baud rate".
+//
+// Nothing was rewired in between. The attach is the heaviest, longest load
+// the module ever produces, and it is killing the modem - which then stays
+// dead, because an ESP32 reset does NOT power-cycle it: on the BK-7670
+// PWRKEY is strapped to GND through R104, so the module's state follows its
+// VCC and nothing else. Only removing VCC brings it back.
+//
+// So this flag now costs 181 s per boot AND a working modem, to re-answer a
+// question already answered. Turn it on again only after the supply is fixed
+// and only to re-test a SIM.
+const bool GPRS_SELF_TEST = false;
+
+// ===== Bench SMS test =====
+// Where the console's SMS / SMSAPI commands send to when no number is typed.
+//
+// CHANGED 2026-12-14, deliberately. This is now 09633337350 - the paired
+// rider's emergency contact, "mama". IT IS A REAL PERSON'S PHONE, not a bench
+// number. Every SMS / SMSAPI command typed without a number rings it, and
+// OUTBOUND_SMS_ENABLED is true, so there is nothing between a typo and her
+// handset.
+//
+// Because this number IS the cached emergency contact, the console will not
+// send to it on a bare SMS / SMSAPI: dev_console.cpp holds the command and
+// asks for the word CONFIRM on the end. That is deliberate. The old guard
+// refused outright, which would have blocked this default outright; the point
+// was never "never text her", it was "never text her BY ACCIDENT", and a typo
+// does not come with CONFIRM after it. So:
+//
+//     SMS CONFIRM                   texts her via the modem
+//     SMS 09xxxxxxxxx               any other number, no CONFIRM needed
+//
+// The old value (09456725632) was picked so that a mistyped command could not
+// reach anyone who would act on it. That reasoning has not stopped being true
+// - it has been traded away for being able to watch a test arrive on a phone
+// in the same room. So, while it stands this way:
+//   - tell her before each test session,
+//   - keep tests out of the small hours,
+//   - put a bench number back here before the device goes to a rider.
+//
+// The crash path is NOT affected: crash_response.cpp texts the cached contact
+// on purpose and always did.
+const char *const TEST_SMS_NUMBER = "09633337350";
 
 // Whether to route HTTP traffic over GPRS when WiFi is unavailable.
 //
@@ -165,10 +214,32 @@ const bool GPRS_SELF_TEST = true;
 // the recorded call cannot speak (TOC_SMS_NUMBER), and the call itself. See
 // handleCrash() in crash_response.cpp.
 //
-// Follows DEPLOYMENT_MODE, because it is only safe to enable together with
-// the port-80 switch below - and only after "Always Use HTTPS" is off in
-// Cloudflare. See STEP 1 in deployment.h; do not set this by hand.
-const bool GSM_DATA_ENABLED = DEPLOYMENT_MODE;
+// 2026-12-15: UNCOUPLED FROM DEPLOYMENT_MODE, deliberately, to prove the
+// cellular HTTP path before anything ships. Read this before changing it back.
+//
+// It used to read `= DEPLOYMENT_MODE`, and the reason given was that data was
+// only safe to enable alongside the port-80 switch, after turning off "Always
+// Use HTTPS" in Cloudflare. That reasoning belonged to the SIM800L, which
+// could not finish a TLS handshake and therefore had to be sent to port 80.
+//
+// It does not apply to the A7670SA. With DEPLOYMENT_MODE still false, API_PORT
+// stays 443, and connectivity.cpp's gsmHttpClient() hands back the TLS client
+// for 443 - so this combination needs NO Cloudflare change and sends NO
+// cleartext. It is the safe pairing, not the risky one. Port 80 was the risky
+// one, and uncoupling these two flags is what lets it be retired.
+//
+// What is actually being tested: this modem has registered, and has now sent
+// an SMS, but has never carried an HTTP request. That is the last unproven
+// link in the field path, and SMS succeeding says nothing about it - a text
+// needs only registration, while this needs a PDP context, DNS, a TLS
+// handshake and a signed POST.
+//
+// Use the CELLTEST command on the bench console: it drops WiFi, forces the
+// cellular path and reports which stage failed. When one report has landed,
+// set API_PORT to 443 unconditionally and delete STEP 1 in deployment.h.
+//
+// COSTS PREPAID DATA. gprsConnect() takes ~20 s and the session stays up.
+const bool GSM_DATA_ENABLED = true;
 
 // Development kill-switch: false skips all AT communication, so boot and
 // crash-handling are not stuck on timeouts against a modem that is absent,
@@ -183,7 +254,7 @@ const bool GSM_DATA_ENABLED = DEPLOYMENT_MODE;
 // suspected u.FL connector or local 2G coverage), so nothing on the bench has
 // depended on this being true for weeks. While WiFi is up the incident goes
 // over WiFi and the backend sends the SMS and places the TOC call.
-const bool CELLULAR_ENABLED = false;
+const bool CELLULAR_ENABLED = true;
 
 // ===== Emergency voice call =====
 //
@@ -208,7 +279,9 @@ const bool CELLULAR_ENABLED = false;
 // the report lands, the server places a Twilio AI call carrying the rider's
 // name, severity and coordinates - strictly better than a fixed recording
 // that could not say who, where or how badly. The fallback SMS is unaffected
-// and still goes out: the SA has GSM 850/900/1800/1900, so TOC_SMS_NUMBER
+// and still goes out: the SA has GSM 900/1800 (vendor table, 2026-12-07 -
+// not the quad band claimed here before; Philippine 2G is 900/1800 anyway),
+// so TOC_SMS_NUMBER
 // works on 2G in any LTE dead zone.
 //
 // To regain device-side voice: an A7670C-LAAE/LAAL/LAAS or an A7672, or a
@@ -380,11 +453,12 @@ const int TRACK_CALL_TOC = 8;
 // silence. Nothing else changes, and nothing breaks.
 const int TRACK_ONLINE = 9;      // "ImpactSense is online..."
 const int TRACK_VOLUME_SET = 10; // "Volume set." - heard AT the new volume
+const int TRACK_STANDBY = 11;    // "Standby." - the last thing heard before the radios go
 
 // The range PLAY lists and range-checks, as names rather than literals, so
 // adding a clip later means editing these two lines and nothing else.
 const int TRACK_FIRST = TRACK_STARTUP;
-const int TRACK_LAST  = TRACK_VOLUME_SET;
+const int TRACK_LAST  = TRACK_STANDBY;
 
 // ===== Audio behaviour =====
 
@@ -702,6 +776,56 @@ const unsigned long IDLE_STATUS_INTERVAL_MS = 300000; // 5 min
 const bool     IDLE_CPU_SCALING = true;
 const uint32_t IDLE_CPU_MHZ     = 80;
 const uint32_t ACTIVE_CPU_MHZ   = 240;
+
+// ===== Standby (double-tap) =====
+//
+// A third power tier, and the only one a rider asks for by hand. The idle tier
+// above is automatic, invisible, and keeps protecting. Standby is deliberate,
+// announced, and DOES NOT: entering it turns crash detection off.
+//
+// That asymmetry is why the two gestures are not symmetric either. Two taps to
+// enter, because disabling protection should take something a pocket cannot do
+// by accident. ANY press to leave, because a rider groping for the button in
+// an emergency must never have to get a rhythm right.
+//
+// What standby does: WiFi off, the modem to AT+CFUN=0, the CPU to IDLE_CPU_MHZ,
+// and the GPS/telemetry/heartbeat/crash work skipped. The ESP32 stays AWAKE,
+// and that is deliberate - see STEP 5 in deployment.h. On a DevKit board the
+// AMS1117 and the USB bridge draw whatever the ESP32 does, so sleeping the CPU
+// buys single-digit milliamps while costing a full reboot on every wake: the
+// startup clip replayed, the provisioning window reopened, the modem
+// re-registered. Turning the radios off is where the current actually is.
+const bool STANDBY_ENABLED = true;
+
+// A tap has to be short enough that it cannot be the start of a manual SOS.
+// Comfortably under MANUAL_SOS_HOLD_MS, so a slow thumb still cannot confuse
+// the two gestures, and any press longer than this resets the detector rather
+// than counting toward it.
+const unsigned long STANDBY_TAP_MAX_MS = 700;
+
+// How long after the first tap's release the second may land. Generous on
+// purpose: loop() samples the button at about 10 Hz (its closing delay(100)),
+// so a brisk double-tap can fall between two samples and be missed entirely.
+// The gesture wants to be deliberate - roughly a fifth of a second per tap,
+// with a clear gap - not fast.
+const unsigned long STANDBY_TAP_WINDOW_MS = 900;
+
+// Stillness required before standby will be entered at all, in seconds of the
+// run that power_state.h is already measuring.
+//
+// This guard is for the accidental case, not the determined one: five seconds
+// can be satisfied at a traffic light, and the honest reason that is tolerable
+// is that the double-tap is still required on top of it. What it does rule out
+// is standby being entered mid-ride by a knock or a jacket sleeve.
+const unsigned long STANDBY_MIN_STILL_MS = 5000;
+
+// Consecutive substituted motion samples after which the MPU is treated as not
+// reporting at all. powerStateUpdate() ignores substituted samples, so a dead
+// sensor means stillForSeconds() never leaves 0 and the guard above could
+// never be satisfied - standby would be permanently unreachable on exactly the
+// hardware where it costs nothing, because a device that cannot read the MPU
+// is not detecting crashes either. 20 samples is ~2 s at the loop's 10 Hz.
+const int STANDBY_MOTION_BLIND_SAMPLES = 20;
 
 // ===== Serial telemetry =====
 // The monitor has two audiences that want opposite things, so there are three

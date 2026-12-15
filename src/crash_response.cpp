@@ -487,6 +487,11 @@ static void triggerManualSos() {
   telemetryEvent("Response complete. Back to monitoring.");
 }
 
+void resetManualSosHold() {
+  gSosButtonHeld = false;
+  gSosPressStart = 0;
+}
+
 void checkManualSos() {
   bool pressed = buttonIsDown(); // physical or simulated - see button.h
 
